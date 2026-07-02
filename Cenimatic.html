@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERIDIAN — Estates Beyond the Ordinary</title>
+<meta name="description" content="A cinematic, three-dimensional way to walk through the world's most extraordinary properties before you ever set foot inside.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <svg viewBox="0 0 200 120">
+    <path d="M20 100 L20 55 L100 15 L180 55 L180 100 M45 100 L45 65 L100 40 L155 65 L155 100 M85 100 L85 75 L100 68 L115 75 L115 100 M60 100 L60 80 L75 80 L75 100 M125 100 L125 80 L140 80 L140 100"/>
+  </svg>
+  <div class="word">Meridian Estates</div>
+  <div class="bar"><i id="loadbar"></i></div>
+</div>
+
+<div id="cursor-glow"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+<div id="scene-fade-out"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="inner">
+    <div class="logo"><i></i>MERIDIAN</div>
+    <div class="navlinks">
+      <a href="#properties">Properties</a>
+      <a href="#search">Search</a>
+      <a href="#agents">Agents</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <a href="#properties" class="btn-ghost">3D Tours</a>
+      <a href="#contact" class="btn-brass">Book Viewing</a>
+      <button id="burger" aria-label="Menu"><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- CINEMATIC 3D FLYTHROUGH -->
+<div id="scene-wrapper">
+  <div id="scene-canvas-holder">
+    <div class="photo-layer" id="layer-exterior"></div>
+    <div class="photo-layer" id="layer-kitchen1"></div>
+    <div class="photo-layer" id="layer-kitchen2"></div>
+    <div class="photo-layer" id="layer-living"></div>
+  </div>
+  <div class="photo-grade"></div>
+  <div id="dust-layer"></div>
+
+  <div id="hero-copy">
+    <div class="eyebrow">Est. Beyond Ordinary</div>
+    <h1>Walk through <em>tomorrow's</em><br>address, today.</h1>
+    <p>Scroll to move through Villa Meridian — one continuous story, from the infinity pool to the fireside living room, before you ever book a viewing.</p>
+    <div class="scrolldown"><div class="mouse"><i></i></div>Scroll to explore</div>
+  </div>
+
+  <div class="progress-rail">
+    <div class="label">The Tour</div>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="hotspot" id="hs-pool" style="top:66%; left:50%;">
+    <div class="dot"></div>
+    <div class="card"><div class="tag">Exterior</div><h4>Infinity Edge Pool</h4><p>A stepped waterfall pool that visually merges the terrace with the lawn beyond.</p></div>
+  </div>
+  <div class="hotspot" id="hs-marble" style="top:64%; left:38%;">
+    <div class="dot"></div>
+    <div class="card"><div class="tag">Kitchen</div><h4>Italian Marble Island</h4><p>Book-matched stone waterfall edges, framed in brushed brass and glass.</p></div>
+  </div>
+  <div class="hotspot" id="hs-kitchen" style="top:56%; left:33%;">
+    <div class="dot"></div>
+    <div class="card"><div class="tag">Culinary</div><h4>German Kitchen</h4><p>Full-height rift-oak cabinetry concealing a professional integrated fridge and oven suite.</p></div>
+  </div>
+  <div class="hotspot" id="hs-light" style="top:24%; left:36%;">
+    <div class="dot"></div>
+    <div class="card"><div class="tag">Automation</div><h4>Smart Lighting</h4><p>Sculptural pendant fixtures on circadian dimmers, controlled by voice or a single glass panel.</p></div>
+  </div>
+  <div class="hotspot" id="hs-fire" style="top:70%; left:44%;">
+    <div class="dot"></div>
+    <div class="card"><div class="tag">Living Room</div><h4>Linear Fireplace</h4><p>A recessed flame line set into the floor, running the length of the seating area.</p></div>
+  </div>
+</div>
+
+<main>
+  <!-- FEATURED PROPERTIES -->
+  <!-- <section id="properties">
+    <div class="section-topline">
+      <div class="section-head" style="margin-bottom:0;">
+        <div class="eyebrow">Featured Portfolio</div>
+        <h2>Six addresses,<br>no two alike.</h2>
+        <p>Every listing below opens its own cinematic tour — unique architecture, unique light, unique weather.</p>
+      </div>
+    </div>
+    <div class="grid-properties" id="propertyGrid">injected</div>
+    <div class="grid-more"><button class="btn-ghost" id="loadMoreBtn">View Full Collection</button></div>
+  </section> 
+
+  <!-- SEARCH -->
+  <section id="search">
+    <div class="section-head">
+      <div class="eyebrow">AI Smart Search</div>
+      <h2>Tell us the life<br>you're looking for.</h2>
+    </div>
+    <div class="search-panel">
+      <div class="search-grid">
+        <div class="field"><label>Location</label>
+          <select id="fLocation"><option value="">Any</option><option>Coastal</option><option>Downtown</option><option>Countryside</option><option>Waterfront</option><option>Cliffside</option></select>
+        </div>
+        <div class="field"><label>Property Type</label>
+          <select id="fType"><option value="">Any</option><option>Villa</option><option>Penthouse</option><option>Estate</option><option>Residence</option></select>
+        </div>
+        <div class="field"><label>Max Price</label>
+          <select id="fPrice"><option value="0">Any</option><option value="7">Under $7M</option><option value="10">Under $10M</option><option value="14">Under $14M</option><option value="99">Under $16M</option></select>
+        </div>
+        <div class="field"><label>Bedrooms</label>
+          <select id="fBeds"><option value="0">Any</option><option value="4">4+</option><option value="5">5+</option><option value="6">6+</option><option value="8">8+</option></select>
+        </div>
+        <div class="field"><label>Bathrooms</label>
+          <select id="fBaths"><option value="0">Any</option><option value="5">5+</option><option value="6">6+</option><option value="7">7+</option><option value="9">9+</option></select>
+        </div>
+        <button class="search-btn" id="searchBtn">✦ AI Smart Search</button>
+      </div>
+      <div class="search-note"><i></i><span id="searchNote">Showing all 6 curated properties.</span></div>
+    </div>
+  </section>
+
+  <!-- AGENTS -->
+  <section id="agents">
+    <div class="section-head">
+      <div class="eyebrow">Your Guides</div>
+      <h2>Agents who live<br>inside the details.</h2>
+    </div>
+    <div class="grid-agents">
+      <div class="a-card">
+        <div class="a-avatar">EL</div>
+        <h4>Elena Laurent</h4>
+        <div class="role">Waterfront &amp; Coastal</div>
+        <p>Fourteen years placing families into homes they'd already fallen for in their sleep.</p>
+        <div class="contact-row"><a href="tel:+15551234567" aria-label="Call">☎</a><a href="mailto:elena@meridian-estates.example" aria-label="Email">✉</a></div>
+      </div>
+      <div class="a-card">
+        <div class="a-avatar">MK</div>
+        <h4>Marcus Kade</h4>
+        <div class="role">Downtown &amp; Penthouses</div>
+        <p>Reads a skyline the way most people read a room — and negotiates the same way.</p>
+        <div class="contact-row"><a href="tel:+15551234567" aria-label="Call">☎</a><a href="mailto:marcus@meridian-estates.example" aria-label="Email">✉</a></div>
+      </div>
+      <div class="a-card">
+        <div class="a-avatar">SI</div>
+        <h4>Sofia Ianelli</h4>
+        <div class="role">Estates &amp; Land</div>
+        <p>Grew up on a vineyard; now finds acreage for people who've never lived that quietly before.</p>
+        <div class="contact-row"><a href="tel:+15551234567" aria-label="Call">☎</a><a href="mailto:sofia@meridian-estates.example" aria-label="Email">✉</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-wrap">
+      <div class="about-copy">
+        <div class="eyebrow">Since 2011</div>
+        <h2>We didn't want to<br>list houses. We wanted<br>to let you live in them<br>first.</h2>
+        <p>Meridian began as a small studio of architects and film editors who thought real estate photography was lying to buyers by omission. A flat image can't tell you how morning light moves across a kitchen island, or how far the pool really is from the primary suite. So we built a way to walk through, before you ever have to guess.</p>
+        <div class="stat-row">
+          <div class="stat"><b>18</b><span>Cities Represented</span></div>
+          <div class="stat"><b>240+</b><span>Estates Placed</span></div>
+          <div class="stat"><b>$2.1B</b><span>In Transactions</span></div>
+        </div>
+      </div>
+      <!-- <div class="about-visual" id="aboutVisual"></div> -->
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-head">
+      <div class="eyebrow">Get In Touch</div>
+      <h2>Request a private<br>viewing.</h2>
+    </div>
+    <div class="contact-wrap">
+      <div class="form-glass">
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" placeholder="Alexandra Reyes"></div>
+          <div class="field"><label>Phone</label><input type="tel" placeholder="+1 (555) 000-0000"></div>
+        </div>
+        <div class="form-row full">
+          <div class="field"><label>Email</label><input type="email" placeholder="you@email.com"></div>
+        </div>
+        <div class="form-row full">
+          <div class="field"><label>Which property?</label>
+            <select id="contactPropertySelect"><option>Villa Meridian</option><option>The Obsidian House</option><option>Amber Court Penthouse</option><option>Sable Ridge Estate</option><option>Marina Glass Residence</option><option>The Quarry House</option><option>Not sure yet</option></select>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field"><label>Message</label><textarea placeholder="Tell us what you're looking for, and when you'd like to visit..."></textarea></div>
+        </div>
+        <button class="btn-brass" id="submitEnquiry" style="width:100%; justify-content:center; padding:14px;">Request Viewing</button>
+        <div class="quick-actions">
+          <a href="https://wa.me/15551234567" target="_blank" rel="noopener">WhatsApp Us</a>
+          <a href="tel:+15551234567">Call Concierge</a>
+        </div>
+      </div>
+      <div class="map-box">
+        <div class="map-grid"></div>
+        <div class="map-pin"><div class="ring"></div><div class="head"></div></div>
+        <div class="map-caption">Meridian Gallery — 8 Ridgeline Terrace, viewing by appointment only.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo"><i></i>MERIDIAN</div>
+      <p>A cinematic way to find where you live next. Curated estates, walked through before they're bought.</p>
+    </div>
+    <div class="fcol">
+      <h5>Explore</h5>
+      <a href="#properties">Properties</a>
+      <a href="#search">Search</a>
+      <a href="#agents">Agents</a>
+    </div>
+    <div class="fcol">
+      <h5>Company</h5>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="#">Careers</a>
+    </div>
+    <div class="fcol">
+      <h5>Stay Informed</h5>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:4px;">New listings, once a month, no noise.</p>
+      <div class="newsletter"><input type="email" placeholder="Your email"><button>Join</button></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <small>© 2026 Meridian Estates. All properties shown are illustrative.</small>
+    <div class="socials">
+      <a href="#" aria-label="Instagram">◐</a>
+      <a href="#" aria-label="LinkedIn">in</a>
+      <a href="#" aria-label="X">✕</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+/* =========================================================================
+   DATA
+========================================================================= */
+const PROPERTIES = [
+  { id:1, name:"Villa Meridian", loc:"Coastal — Portofino Coast", type:"Villa", price:12.4, beds:6, baths:7, area:"14,200", pc1:"#2c3440", pc2:"#12151a",
+    desc:"The flagship of the collection — the very villa in the flythrough above. A glass-walled ground floor opens fully to the pool terrace, with a cantilevered upper suite overlooking the water.",
+    features:["Infinity Pool","Home Cinema","Wine Cellar","Smart Lighting","Private Dock"] },
+  { id:2, name:"The Obsidian House", loc:"Cliffside — Big Sur Ridge", type:"Residence", price:8.9, beds:5, baths:6, area:"9,800", pc1:"#20262d", pc2:"#0f1113",
+    desc:"Poured-concrete volumes stacked against the cliff face, with a single uninterrupted glass wall facing 180 degrees of open ocean.", 
+    features:["Cliffside Deck","Sauna & Cold Plunge","Passive Solar","Gym"] },
+  { id:3, name:"Amber Court Penthouse", loc:"Downtown — Skyline District", type:"Penthouse", price:6.2, beds:4, baths:5, area:"6,100", pc1:"#332a20", pc2:"#14100c",
+    desc:"Full-floor penthouse with wraparound terraces on three sides and a private elevator vestibule finished in brushed brass.", 
+    features:["Private Elevator","Rooftop Terrace","Concierge","Wine Fridge"] },
+  { id:4, name:"Sable Ridge Estate", loc:"Countryside — Sable Valley", type:"Estate", price:15.7, beds:8, baths:9, area:"21,000", pc1:"#242a20", pc2:"#111310",
+    desc:"A working equestrian estate reimagined — the main house sits at the crown of the ridge with guest pavilions scattered through the orchard.", 
+    features:["Stables","Guest Pavilions","Orchard","Tennis Court"] },
+  { id:5, name:"Marina Glass Residence", loc:"Waterfront — Marina Key", type:"Residence", price:9.5, beds:5, baths:6, area:"8,400", pc1:"#1e2c33", pc2:"#10161a",
+    desc:"Floor-to-ceiling glazing on every level, a private berth for a 60-foot yacht, and a rooftop plunge pool over the marina.", 
+    features:["Private Berth","Rooftop Pool","Home Automation","Chef's Kitchen"] },
+  { id:6, name:"The Quarry House", loc:"Cliffside — North Quarry", type:"Villa", price:11.1, beds:6, baths:7, area:"12,500", pc1:"#292929", pc2:"#121212",
+    desc:"Built into a decommissioned stone quarry, this brutalist-modern villa uses the original rock face as one interior wall of the great room.", 
+    features:["Exposed Rock Wall","Courtyard Pool","Gym","Cinema Room"] },
+];
+
+/* =========================================================================
+   LOADER
+========================================================================= */
+const loadbar = document.getElementById('loadbar');
+gsap.to(loadbar, { width:"100%", duration:2.4, ease:"power2.inOut" });
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+    gsap.fromTo('#hero-copy', {opacity:0, y:16}, {opacity:1, y:0, duration:1.2, ease:"power2.out", delay:0.3});
+  }, 2500);
+});
+
+/* =========================================================================
+   CURSOR GLOW
+========================================================================= */
+const cursorGlow = document.getElementById('cursor-glow');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduceMotion){
+  window.addEventListener('pointermove', e=>{
+    cursorGlow.style.left = e.clientX+'px';
+    cursorGlow.style.top = e.clientY+'px';
+  });
+} else { cursorGlow.style.display='none'; }
+
+/* =========================================================================
+   NAV
+========================================================================= */
+const navEl = document.getElementById('nav');
+window.addEventListener('scroll', ()=>{
+  navEl.classList.toggle('solid', window.scrollY > 80);
+});
+document.querySelectorAll('.navlinks a, .btn-brass, .btn-ghost[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const href = a.getAttribute('href');
+    if(href && href.startsWith('#')){
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if(target) target.scrollIntoView({behavior:'smooth'});
+    }
+  });
+});
+
+/* =========================================================================
+   PHOTO-DRIVEN CINEMATIC SEQUENCE
+   Real renders crossfade + Ken-Burns pan/zoom, driven by scroll position.
+========================================================================= */
+let progress = 0;
+
+const layers = {
+  exterior: document.getElementById('layer-exterior'),
+  kitchen1: document.getElementById('layer-kitchen1'),
+  kitchen2: document.getElementById('layer-kitchen2'),
+  living:   document.getElementById('layer-living'),
+};
+
+const segments = [
+  { key:'exterior', start:0.00, end:0.30 },
+  { key:'kitchen1', start:0.28, end:0.55 },
+  { key:'kitchen2', start:0.53, end:0.78 },
+  { key:'living',   start:0.76, end:1.00 },
+];
+const FADE = 0.06;
+
+function clamp(v,min,max){ return Math.min(Math.max(v,min),max); }
+
+function segmentOpacity(t, seg){
+  const inStart=seg.start-FADE, inEnd=seg.start+FADE;
+  const outStart=seg.end-FADE, outEnd=seg.end+FADE;
+  if(t<=inStart || t>=outEnd) return 0;
+  if(t<inEnd) return clamp((t-inStart)/(inEnd-inStart),0,1);
+  if(t>outStart) return clamp((outEnd-t)/(outEnd-outStart),0,1);
+  return 1;
+}
+
+function updateHotspots(t){
+  const ranges = {
+    'hs-pool':   [0.06, 0.20],
+    'hs-marble': [0.34, 0.46],
+    'hs-kitchen':[0.58, 0.70],
+    'hs-light':  [0.80, 0.90],
+    'hs-fire':   [0.90, 0.99],
+  };
+  Object.keys(ranges).forEach(id=>{
+    const [a,b] = ranges[id];
+    const el = document.getElementById(id);
+    if(el) el.classList.toggle('show', t>=a && t<=b);
+  });
+}
+
+/* Dust particles — pure CSS/DOM, no WebGL needed */
+if(!reduceMotion){
+  const dustLayer = document.getElementById('dust-layer');
+  const count = window.innerWidth < 700 ? 16 : 30;
+  for(let i=0;i<count;i++){
+    const d = document.createElement('div');
+    d.className = 'dust';
+    const size = 2 + Math.random()*2.5;
+    d.style.width = size+'px';
+    d.style.height = size+'px';
+    d.style.left = (Math.random()*100)+'%';
+    d.style.animationDuration = (9 + Math.random()*10)+'s';
+    d.style.animationDelay = (Math.random()*-16)+'s';
+    dustLayer.appendChild(d);
+  }
+}
+
+const rafStart = performance.now();
+function tick(){
+  requestAnimationFrame(tick);
+  const time = (performance.now()-rafStart)/1000;
+  segments.forEach(seg=>{
+    const op = segmentOpacity(progress, seg);
+    const el = layers[seg.key];
+    if(!el) return;
+    el.style.opacity = op;
+    if(op > 0.001){
+      const local = clamp((progress-seg.start)/(seg.end-seg.start),0,1);
+      const scale = 1 + local*0.10 + (reduceMotion?0:Math.sin(time*0.15)*0.004);
+      const ty = -local*22 + (reduceMotion?0:Math.sin(time*0.2)*1.2);
+      const tx = reduceMotion?0:Math.sin(time*0.13)*1.0;
+      el.style.transform = `scale(${scale.toFixed(4)}) translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px)`;
+    }
+  });
+}
+tick();
+
+/* =========================================================================
+   SCROLLTRIGGER — drives the photo sequence
+========================================================================= */
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.create({
+  trigger: "#scene-wrapper",
+  start: "top top",
+  end: "bottom bottom",
+  scrub: 0.5,
+  onUpdate: (self) => {
+    progress = self.progress;
+    updateHotspots(progress);
+    document.getElementById('progressFill').style.height = (progress*100)+'%';
+    document.getElementById('scene-fade-out').style.opacity = progress > 0.965 ? (progress-0.965)/0.035 : 0;
+    gsap.to('#hero-copy', { opacity: 1 - Math.min(progress/0.12,1)*1, duration:0.2, overwrite:true });
+    document.getElementById('hero-copy').style.pointerEvents = progress < 0.02 ? 'auto' : 'none';
+  }
+});
+updateHotspots(0);
+/* =========================================================================
+   PROPERTY CARDS
+========================================================================= */
+function svgFacade(pc1,pc2){
+  return `<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="230" fill="url(#g)"/>
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${pc1}"/><stop offset="1" stop-color="${pc2}"/>
+    </linearGradient></defs>
+    <rect x="40" y="120" width="320" height="80" fill="#00000030"/>
+    <rect x="60" y="130" width="280" height="50" fill="#C9A57422"/>
+    <rect x="0" y="195" width="400" height="35" fill="#0b0d10"/>
+    <circle cx="330" cy="45" r="26" fill="#C9A57425"/>
+  </svg>`;
+}
+function renderProperties(list){
+  const grid = document.getElementById('propertyGrid');
+  grid.innerHTML = '';
+  if(list.length===0){
+    grid.innerHTML = `<div style="grid-column:1/-1; padding:60px 0; text-align:center; color:var(--muted);">No properties match those filters yet — try widening your search.</div>`;
+    return;
+  }
+  list.forEach(p=>{
+    const card = document.createElement('div');
+    card.className='p-card';
+    card.innerHTML = `
+      <div class="art" style="--pc1:${p.pc1}; --pc2:${p.pc2};">
+        ${svgFacade(p.pc1,p.pc2)}
+        <div class="price-tag">$${p.price.toFixed(1)}M</div>
+        <button class="tour-btn" aria-label="3D Tour" data-tour="${p.id}">▶</button>
+      </div>
+      <div class="body">
+        <div class="loc">${p.loc}</div>
+        <h3>${p.name}</h3>
+        <div class="stats">
+          <div><b>${p.beds}</b> Beds</div>
+          <div><b>${p.baths}</b> Baths</div>
+          <div><b>${p.area}</b> sqft</div>
+        </div>
+      </div>`;
+    card.addEventListener('click', (e)=>{
+      if(e.target.closest('.tour-btn')){
+        window.scrollTo({top:0, behavior:'smooth'});
+        return;
+      }
+      openModal(p);
+    });
+    grid.appendChild(card);
+  });
+}
+renderProperties(PROPERTIES);
+
+/* Search filter */
+document.getElementById('searchBtn').addEventListener('click', ()=>{
+  const loc = document.getElementById('fLocation').value;
+  const type = document.getElementById('fType').value;
+  const maxPrice = parseFloat(document.getElementById('fPrice').value)||0;
+  const minBeds = parseInt(document.getElementById('fBeds').value)||0;
+  const minBaths = parseInt(document.getElementById('fBaths').value)||0;
+
+  const filtered = PROPERTIES.filter(p=>{
+    if(loc && !p.loc.includes(loc)) return false;
+    if(type && p.type !== type) return false;
+    if(maxPrice && p.price > maxPrice) return false;
+    if(minBeds && p.beds < minBeds) return false;
+    if(minBaths && p.baths < minBaths) return false;
+    return true;
+  });
+  renderProperties(filtered);
+  document.getElementById('searchNote').textContent = `Showing ${filtered.length} of ${PROPERTIES.length} curated properties.`;
+  document.getElementById('properties').scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('loadMoreBtn').addEventListener('click', ()=>{
+  renderProperties(PROPERTIES);
+  document.getElementById('searchNote').textContent = `Showing all ${PROPERTIES.length} curated properties.`;
+});
+
+/* Modal */
+const modalOverlay = document.getElementById('modal-overlay');
+function openModal(p){
+  document.getElementById('modalContent').innerHTML = `
+    <div class="m-art" style="--pc1:${p.pc1}; --pc2:${p.pc2};">
+      ${svgFacade(p.pc1,p.pc2)}
+      <button class="m-close" id="mClose">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="loc">${p.loc}</div>
+      <h3>${p.name}</h3>
+      <div class="price">$${p.price.toFixed(1)}M</div>
+      <div class="stats">
+        <div><b>${p.beds}</b>Bedrooms</div>
+        <div><b>${p.baths}</b>Bathrooms</div>
+        <div><b>${p.area}</b>Sq Ft</div>
+      </div>
+      <p class="desc">${p.desc}</p>
+      <div class="features">${p.features.map(f=>`<span>${f}</span>`).join('')}</div>
+      <div class="m-actions">
+        <button class="btn-brass" id="mBook">Book Viewing</button>
+        <button class="btn-ghost" id="mTour">Replay 3D Tour</button>
+      </div>
+    </div>`;
+  modalOverlay.classList.add('show');
+  document.getElementById('mClose').addEventListener('click', closeModal);
+  document.getElementById('mBook').addEventListener('click', ()=>{ closeModal(); document.getElementById('contact').scrollIntoView({behavior:'smooth'}); });
+  document.getElementById('mTour').addEventListener('click', ()=>{ closeModal(); window.scrollTo({top:0, behavior:'smooth'}); });
+}
+function closeModal(){ modalOverlay.classList.remove('show'); }
+modalOverlay.addEventListener('click', (e)=>{ if(e.target===modalOverlay) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* Contact form (demo submit) */
+document.getElementById('submitEnquiry').addEventListener('click', (e)=>{
+  e.preventDefault();
+  const btn = e.target;
+  const original = btn.textContent;
+  btn.textContent = "Sent — We'll Reply Shortly";
+  btn.style.opacity = 0.8;
+  setTimeout(()=>{ btn.textContent = original; btn.style.opacity = 1; }, 2600);
+});
+
+/* About visual — simple architectural line art */
+document.getElementById('aboutVisual').innerHTML = `
+  <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;">
+    <rect width="400" height="500" fill="#0e1013"/>
+    <g fill="none" stroke="#C9A574" stroke-width="1" opacity="0.55">
+      <path d="M40 340 L40 220 L200 140 L360 220 L360 340"/>
+      <path d="M80 340 L80 240 L200 180 L320 240 L320 340"/>
+      <path d="M160 340 L160 260 L200 240 L240 260 L240 340"/>
+      <circle cx="200" cy="90" r="3" fill="#C9A574" stroke="none"/>
+      <path d="M200 90 L200 140" stroke-dasharray="3 4"/>
+    </g>
+    <g opacity="0.15" stroke="#edeae2" stroke-width="0.5">
+      <line x1="0" y1="380" x2="400" y2="380"/>
+      <line x1="0" y1="420" x2="400" y2="420"/>
+    </g>
+  </svg>`;
+
+/* Burger (mobile) simple toggle -> scrolls to properties as fallback nav */
+document.getElementById('burger').addEventListener('click', ()=>{
+  document.getElementById('properties').scrollIntoView({behavior:'smooth'});
+});
+</script>
+</body>
+</html>
